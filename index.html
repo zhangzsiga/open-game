@@ -3,161 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#532d18">
-  <title>抓大鹅 3D</title>
-  <link rel="stylesheet" href="./style.css">
-  <link rel="modulepreload" href="./src/main.js">
-  <link rel="modulepreload" href="./src/sdk.js">
-  <link rel="modulepreload" href="./src/config.js">
-  <link rel="modulepreload" href="./src/game.js">
-  <link rel="modulepreload" href="./src/audio.js">
-  <link rel="modulepreload" href="./src/renderer.js">
-  <link rel="modulepreload" href="./src/models.js">
-  <link rel="modulepreload" href="./vendor/three.module.min.js">
+  <title>Open Game — 个人 H5 游戏合集</title>
+  <style>
+    :root {
+      --bg: #131110;
+      --surface: #1f1b18;
+      --surface-hover: #29231f;
+      --border: #382f28;
+      --text: #fbf4e8;
+      --muted: #b8a898;
+      --accent: #ffca48;
+      --accent-ink: #3c1e09;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #2d2219, var(--bg) 60%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) 20px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 38px);
+      letter-spacing: -.02em;
+    }
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .search {
+      width: min(280px, 100%);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .count {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #6a523e;
+      background: var(--surface-hover);
+    }
+    .cover {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      background: #2b231d;
+      overflow: hidden;
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px 16px;
+      flex: 1;
+    }
+    .body h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .body p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+      flex: 1;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #2f2721;
+      color: #ebd8bc;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .play-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(#ffe37e, var(--accent));
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-  <main class="game" id="game" data-state="title" aria-label="抓大鹅 3D">
-    <canvas id="world" aria-label="3D 农家大盆堆叠场"></canvas>
-    <div class="wash" aria-hidden="true"></div>
-
-    <header class="hud">
-      <div class="hud-top">
-        <div class="hud-row">
-          <button type="button" class="round" id="sound" data-action="mute" aria-label="切换声音" aria-pressed="false">
-            <svg aria-hidden="true"><use href="#volume"/></svg>
-          </button>
-          <button type="button" class="round play-only" id="pause-btn" data-action="pause" aria-label="暂停">
-            <svg aria-hidden="true"><use href="#pause-icon"/></svg>
-          </button>
-          <button type="button" class="round play-only" id="restart-btn" data-action="restart" aria-label="重玩本关">
-            <svg aria-hidden="true"><use href="#undo-icon"/></svg>
-          </button>
-        </div>
-        <div class="goose-pill" id="goose-pill" aria-label="已抓大鹅数量">
-          <span class="goose-dot" aria-hidden="true">🦢</span>
-          <span>已抓 <strong id="geese-count">0</strong> 只</span>
-        </div>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Open Game 游戏合集</h1>
+        <p>独立 H5 / 3D 网页游戏仓库 · 支持手机、平板与桌面浏览器即点即玩</p>
       </div>
-
-      <div class="stage-info play-only">
-        <div class="stage-copy">
-          <span id="stage-number">第 1 / 8 关</span>
-          <strong id="stage-name">热身小试</strong>
-        </div>
-        <div class="metrics">
-          <div class="timer-pill" id="timer-pill" aria-label="剩余时间">
-            <svg aria-hidden="true"><use href="#clock-icon"/></svg>
-            <strong id="timer">01:30</strong>
-          </div>
-          <div class="score">
-            <span>得分</span>
-            <strong id="score">0</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="progress-wrap play-only">
-        <div id="progress" class="progress" role="progressbar" aria-label="通关进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-        <span class="remain-badge" id="remain-badge">剩余 18 件</span>
+      <div class="toolbar">
+        <input id="search" class="search" type="search" placeholder="搜索游戏名或标签..." aria-label="搜索游戏">
+        <span class="count" id="count">加载中...</span>
       </div>
     </header>
+    <main class="grid" id="grid"></main>
+  </div>
+  <script type="module">
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const count = document.getElementById('count');
+    let games = [];
 
-    <section class="title title-only" aria-labelledby="title">
-      <p class="edition"><i></i> 农家大盆叠叠消 <i></i></p>
-      <h1 id="title">抓大鹅<sup>3D</sup></h1>
-      <p class="tagline">翻盆找三同 · 清空抱大鹅</p>
-    </section>
+    function render(keyword = '') {
+      const q = keyword.trim().toLowerCase();
+      const filtered = games.filter(g => {
+        if (!q) return true;
+        return [g.title, g.enTitle, g.description, ...(g.tags || [])]
+          .filter(Boolean)
+          .some(v => String(v).toLowerCase().includes(q));
+      });
+      count.textContent = `共 ${filtered.length} / ${games.length} 款游戏`;
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">没有找到匹配的游戏</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(g => `
+        <a class="card" href="${g.path}">
+          <div class="cover">
+            ${g.cover ? `<img src="${g.cover}" alt="${g.title}" loading="lazy">` : ''}
+          </div>
+          <div class="body">
+            <h2>${g.title}</h2>
+            <p>${g.description || ''}</p>
+            <div class="tags">${(g.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+            <span class="play-btn">立即开玩</span>
+          </div>
+        </a>
+      `).join('');
+    }
 
-    <div id="effects" aria-hidden="true"></div>
-    <p id="status" class="status" role="status" aria-live="polite"></p>
+    search.addEventListener('input', () => render(search.value));
 
-    <section class="launch title-only" aria-label="开局设置">
-      <div class="selector" aria-label="选择关卡">
-        <button type="button" id="prev-stage" data-action="previous_stage" aria-label="上一关">
-          <svg aria-hidden="true"><use href="#left-icon"/></svg>
-        </button>
-        <div>
-          <small id="course-number">第 1 / 8 关</small>
-          <strong id="course-name">热身小试</strong>
-        </div>
-        <button type="button" id="next-stage" data-action="select_next_stage" aria-label="下一关">
-          <svg aria-hidden="true"><use href="#right-icon"/></svg>
-        </button>
-      </div>
-      <button type="button" class="primary" id="start" data-action="start">
-        <svg aria-hidden="true"><use href="#play-icon"/></svg> 开始抓鹅
-      </button>
-      <p class="launch-note">点选 3 个相同立体萌物消除 · 拖拽旋转大盆 · 善用颠锅与移出</p>
-    </section>
-
-    <section class="dock play-only" aria-label="暂存区、消除槽与道具">
-      <div class="holding-wrap" id="holding-wrap" hidden>
-        <span class="holding-tag">暂存区（点击取回）</span>
-        <div class="holding-slots" id="holding-slots" aria-label="移出暂存托盘"></div>
-      </div>
-
-      <div class="tray-label">
-        <span>消除槽（同款自动归拢）</span>
-        <span id="tray-count">0 / 7</span>
-      </div>
-      <div class="slots" id="slots" aria-label="七格消除槽"></div>
-
-      <div class="powers" id="powers">
-        <button type="button" class="power" id="power-popout" data-action="popout">
-          <svg aria-hidden="true"><use href="#popout-icon"/></svg>
-          <span>移出</span>
-          <b id="popout-count">2</b>
-        </button>
-        <button type="button" class="power" id="power-magnet" data-action="magnet">
-          <svg aria-hidden="true"><use href="#magnet-icon"/></svg>
-          <span>凑齐</span>
-          <b id="magnet-count">2</b>
-        </button>
-        <button type="button" class="power" id="power-undo" data-action="undo">
-          <svg aria-hidden="true"><use href="#undo-icon"/></svg>
-          <span>撤回</span>
-          <b id="undo-count">2</b>
-        </button>
-        <button type="button" class="power" id="power-shake" data-action="shake">
-          <svg aria-hidden="true"><use href="#shuffle-icon"/></svg>
-          <span>颠锅</span>
-          <b id="shake-count">2</b>
-        </button>
-      </div>
-    </section>
-
-    <div class="overlay" id="overlay" hidden>
-      <section class="card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
-        <div class="medallion"><svg aria-hidden="true"><use id="overlay-icon" href="#star-icon"/></svg></div>
-        <p class="eyebrow" id="overlay-label"></p>
-        <h2 id="overlay-title" tabindex="-1"></h2>
-        <p id="overlay-detail"></p>
-        <button type="button" class="primary" id="continue" data-action="resume"></button>
-        <button type="button" class="bonus-btn" id="revive-btn" data-action="revive" hidden>免费救场（移出 3 个并继续）</button>
-        <div class="overlay-actions">
-          <button type="button" id="overlay-restart" data-action="restart">重玩本关</button>
-          <button type="button" id="overlay-title-btn" data-action="title">返回选关</button>
-        </div>
-      </section>
-    </div>
-
-    <noscript>运行《抓大鹅 3D》需要启用 JavaScript 与 WebGL。</noscript>
-  </main>
-
-  <svg class="symbols" aria-hidden="true">
-    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
-    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
-    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></symbol>
-    <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 4.8a1 1 0 0 0-1.5.9v12.6a1 1 0 0 0 1.5.9l10-6.3a1 1 0 0 0 0-1.8z"/></symbol>
-    <symbol id="undo-icon" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></symbol>
-    <symbol id="shuffle-icon" viewBox="0 0 24 24"><path d="M3 7h4c4 0 5 10 10 10h4m-4-4 4 4-4 4M3 17h4c1.2 0 2.3-.7 3.2-2M15 7h6m-4-4 4 4-4 4"/></symbol>
-    <symbol id="magnet-icon" viewBox="0 0 24 24"><path d="M4 6h5v7a3 3 0 0 0 6 0V6h5v7a8 8 0 0 1-16 0zM4 10h5m6 0h5"/></symbol>
-    <symbol id="popout-icon" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5M4 19h16"/></symbol>
-    <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="left-icon" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
-    <symbol id="right-icon" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
-    <symbol id="star-icon" viewBox="0 0 24 24"><path d="m12 2 3.2 6.5 7.2 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1z"/></symbol>
-  </svg>
-  <script type="module" src="./src/main.js"></script>
+    fetch('./games.json')
+      .then(r => r.json())
+      .then(list => { games = Array.isArray(list) ? list : []; render(); })
+      .catch(() => {
+        count.textContent = '加载失败';
+        grid.innerHTML = '<div class="empty">请通过 HTTP 服务或 GitHub Pages 打开此页面（例如运行 node serve.mjs）</div>';
+      });
+  </script>
 </body>
 </html>

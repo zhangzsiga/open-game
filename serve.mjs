@@ -21,9 +21,12 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
-  const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-  const fullPath = path.resolve(root, rel);
+  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  const rel = urlPath.replace(/^\/+/, '');
+  let fullPath = path.resolve(root, rel || 'index.html');
+  if (fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory()) {
+    fullPath = path.join(fullPath, 'index.html');
+  }
   if (!fullPath.startsWith(root) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
@@ -35,7 +38,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`\n抓大鹅 3D 已启动:`);
+  console.log(`\nOpen Game 游戏合集大厅已启动:`);
   console.log(`  本机访问: http://localhost:${port}`);
   for (const list of Object.values(os.networkInterfaces())) {
     for (const net of list || []) {

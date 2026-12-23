@@ -1,0 +1,13 @@
+[
+  {
+    "id": "catch-goose-3d",
+    "title": "抓大鹅 3D：农家大盆挑战",
+    "enTitle": "Catch the Goose 3D",
+    "description": "3D 立体大盆堆叠三消：15 种市井与农家立体萌物，支持同款自动归拢、移出暂存区、凑齐、撤回、物理颠锅四大道具与 8 大渐进关卡，全面适配手机与平板横竖屏。",
+    "path": "./games/catch-goose-3d/index.html",
+    "cover": "./games/catch-goose-3d/assets/cover.png",
+    "tags": ["3D", "三消", "益智", "支持平板"],
+    "orientation": "responsive",
+    "updatedAt": "2026-12-24"
+  }
+]

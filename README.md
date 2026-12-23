@@ -1,44 +1,37 @@
-# 抓大鹅 3D（Catch the Goose 3D）
+# Open Game — 多游戏合集仓库
 
-纯原生 HTML5 / ES Module + Three.js 打造的 3D 堆叠三消游戏，**无需构建、零外部 CDN 依赖**，开箱支持**手机竖屏 / 平板竖屏满屏 / 平板横屏双栏**自适应布局。
+面向多款独立 H5 / 3D 网页游戏的可扩展仓库结构，支持持续添加 10、20 乃至 100+ 款游戏，彼此目录完全隔离，同时自带响应式游戏大厅首页。
 
-## 目录结构
+## 仓库目录规范
 
 ```text
-catch-goose-3d/
-├── index.html                 # 页面骨架、HUD、暂存区、7 格消除槽与 4 大道具
-├── style.css                  # 手机竖屏 / 平板竖屏 / 平板横屏双栏响应式样式
-├── tuning.json                # 可调手感参数与难度预设
-├── serve.mjs                  # 零依赖本地/局域网静态服务器（支持平板同 Wi-Fi 直连）
-├── assets/
-│   └── cover.png              # 720×1280 封面图
-├── vendor/
-│   ├── three.module.min.js    # 离线 Three.js ESM
-│   └── LICENSE-three.txt
-└── src/
-    ├── config.js              # 15 种物品配置、8 大渐进关卡与可调参数
-    ├── models.js              # 15 种 3D 立体萌物 + 红围巾大白鹅 + 庭院背景贴图
-    ├── game.js                # 核心规则引擎（同款自动归拢、移出/凑齐/撤回/颠锅、救场、自测）
-    ├── renderer.js            # Three.js 场景渲染、平板横竖屏正交相机与槽位投影
-    ├── audio.js               # 双层 WebAudio（五声马林巴循环 BGM + 魔性鹅叫与音效）
-    ├── sdk.js                 # 持久化存储与小游戏/平台生命周期适配
-    └── main.js                # 输入控制（触屏/鼠标/键盘快捷键）与主循环
+open-game/
+├── index.html              # 根目录游戏大厅首页（自动读取 games.json，支持搜索与卡片展示）
+├── games.json              # 全部游戏清单（每新增一款游戏在此追加一条配置）
+├── serve.mjs               # 一键本地 / 局域网静态服务（方便平板/手机同 Wi-Fi 试玩）
+└── games/
+    └── catch-goose-3d/     # 《抓大鹅 3D：农家大盆挑战》（手机 + 平板横竖屏自适应）
 ```
 
-## 快速运行（本机 & 平板局域网试玩）
+## 当前已收录游戏
 
-由于浏览器安全限制，ES Module 需要通过 HTTP 服务访问（不要直接双击 `index.html`）：
+| 游戏 | 目录 | 说明 |
+| --- | --- | --- |
+| 抓大鹅 3D：农家大盆挑战 | `games/catch-goose-3d/` | 3D 立体大盆三消、15 种萌物、4 大道具、8 关、适配手机与平板横竖屏 |
 
-```bash
-cd catch-goose-3d
-node serve.mjs
-```
+## 如何新增下一款游戏
 
-启动后终端会打印本机地址与局域网 IP（如 `http://192.168.x.x:8080`），在同一 Wi-Fi 下的 iPad / Android 平板或手机浏览器里打开即可直接试玩。
+1. 在 `games/` 下新建独立子目录，例如 `games/<game-slug>/`（确保游戏内部全部使用相对路径 `./` 引用资源）。
+2. 在根目录 `games.json` 数组中追加一条记录（`id`、`title`、`path`、`cover`、`tags` 等）。
+3. 提交并 `git push origin main`，大厅首页与 GitHub Pages 会自动展示新游戏。
 
-## 一键部署到公网
+## 本地与公网运行
 
-整个 `catch-goose-3d` 目录是纯静态站点，可直接上传或关联仓库部署到：
-- **GitHub Pages**（推送后在 Settings → Pages 选择根目录即可）
-- **Cloudflare Pages / Vercel / Netlify**（Build command 留空，输出目录填 `.`）
-- **OpenGame Studio 在线发布**：在 Game Studio 右侧发布面板（需确保 OpenDesign 账号登录正常且网络可直连/已配置代理）点击发布。
+- **本地 / 局域网平板试玩**：
+  ```bash
+  node serve.mjs
+  ```
+- **GitHub Pages 公网访问**：
+  在仓库 **Settings → Pages** 中将 Source 设为 `Deploy from a branch` → `main` / `/(root)`：
+  - 游戏大厅首页：`https://zhangzsiga.github.io/open-game/`
+  - 《抓大鹅 3D》直达：`https://zhangzsiga.github.io/open-game/games/catch-goose-3d/`
