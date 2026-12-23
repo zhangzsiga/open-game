@@ -1,0 +1,14 @@
+{
+  "params": {
+    "flightTime": { "label": "飞行速度(秒)", "min": 0.16, "max": 0.45, "step": 0.02, "default": 0.28 },
+    "comboWindowSec": { "label": "连击窗口(秒)", "min": 2.0, "max": 6.0, "step": 0.2, "default": 3.6 },
+    "baseMatchScore": { "label": "基础三消分", "min": 60, "max": 300, "step": 20, "default": 120 },
+    "shakeTossVelocity": { "label": "颠锅抛起力度", "min": 3.5, "max": 9.5, "step": 0.5, "default": 6.4 },
+    "bgmVolume": { "label": "背景音乐音量", "min": 0, "max": 0.12, "step": 0.01, "default": 0.055 }
+  },
+  "presets": {
+    "轻松模式": { "flightTime": 0.30, "comboWindowSec": 5.0, "baseMatchScore": 150, "shakeTossVelocity": 7.0 },
+    "标准模式": { "flightTime": 0.28, "comboWindowSec": 3.6, "baseMatchScore": 120, "shakeTossVelocity": 6.4 },
+    "极速鹅王": { "flightTime": 0.18, "comboWindowSec": 2.6, "baseMatchScore": 200, "shakeTossVelocity": 8.0 }
+  }
+}
